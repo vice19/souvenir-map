@@ -2,7 +2,10 @@
 <html lang="it" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>Mappa dei Souvenir</title>
 
   <!-- Font -->
@@ -28,7 +31,7 @@
     href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
   />
 
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <!-- Header principale -->
@@ -115,6 +118,22 @@
       <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
       <aside id="sidebar" class="sidebar">
+        <div class="drawer-header">
+          <div class="drawer-header-info">
+            <span class="drawer-title">🧲 Mappa dei Souvenir</span>
+            <span class="drawer-stats" id="mobileDrawerStats">Caricamento…</span>
+          </div>
+          <button
+            id="btnCloseSidebar"
+            class="icon-btn"
+            type="button"
+            aria-label="Chiudi menu"
+            title="Chiudi"
+          >
+            ✕
+          </button>
+        </div>
+
         <div class="sidebar-section filters-box">
           <div class="search-wrap">
             <span class="search-icon" aria-hidden="true">🔍</span>
@@ -179,6 +198,17 @@
           <span class="dot"></span>
           <span id="sourceBadgeText">File locale</span>
         </div>
+
+        <!-- Pulsante rapido centra mappa -->
+        <button
+          id="btnMapRecenter"
+          class="map-floating map-recenter-btn"
+          type="button"
+          title="Centra mappa"
+          aria-label="Centra mappa"
+        >
+          🎯
+        </button>
 
         <!-- Legenda rapida -->
         <div class="map-floating map-legend" aria-label="Legenda pin">
@@ -290,8 +320,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 
   <!-- App -->
-  <script src="config.js?v=3"></script>
-  <script src="icons.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="config.js?v=4"></script>
+  <script src="icons.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

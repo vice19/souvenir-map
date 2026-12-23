@@ -73,6 +73,10 @@
     headerStats: document.getElementById("headerStats"),
     btnToggleTheme: document.getElementById("btnToggleTheme"),
     btnToggleSidebar: document.getElementById("btnToggleSidebar"),
+    btnCloseSidebar: document.getElementById("btnCloseSidebar"),
+    mobileDrawerStats: document.getElementById("mobileDrawerStats"),
+    metaThemeColor: document.getElementById("metaThemeColor"),
+    btnMapRecenter: document.getElementById("btnMapRecenter"),
     sidebar: document.getElementById("sidebar"),
     sidebarBackdrop: document.getElementById("sidebarBackdrop"),
     tabMap: document.getElementById("tabMap"),
@@ -161,6 +165,9 @@
     els.btnToggleTheme.textContent = state.theme === "dark" ? "☀️" : "🌙";
     els.btnToggleTheme.title =
       state.theme === "dark" ? "Passa al tema chiaro" : "Passa al tema scuro";
+    if (els.metaThemeColor) {
+      els.metaThemeColor.setAttribute("content", state.theme === "dark" ? "#0b1120" : "#ffffff");
+    }
     localStorage.setItem(STORAGE_KEYS.theme, state.theme);
   }
 
@@ -438,8 +445,9 @@
     const totalCal = state.rawRows.filter((r) => r.catType === "calamita").length;
     const totalPal = state.rawRows.filter((r) => r.catType === "palla").length;
     const countries = new Set(state.places.map((p) => p.stato).filter(Boolean)).size;
-    els.headerStats.textContent =
-      `${state.places.length} luoghi · ${totalCal} calamite · ${totalPal} palle · ${countries} paesi`;
+    const text = `${state.places.length} luoghi · ${totalCal} calamite · ${totalPal} palle · ${countries} paesi`;
+    els.headerStats.textContent = text;
+    if (els.mobileDrawerStats) els.mobileDrawerStats.textContent = text;
   }
 
   function syncFilterControls() {
@@ -738,15 +746,18 @@
           ? `<button class="mini-btn" type="button" data-jump-key="${escapeHtml(r.key)}">Vedi</button>`
           : `<span class="cell-muted">—</span>`;
 
+        const geoLine = [r.provincia, r.regione, r.stato].filter(Boolean).join(" · ") || "Senza luogo";
+
         return `
           <tr>
             <td class="col-icon">${escapeHtml(r.iconEmoji)}</td>
             <td class="cell-place">${escapeHtml(r.luogo)}</td>
-            <td>${catPill}</td>
-            <td>${escapeHtml(r.descrizione || "—")}</td>
-            <td class="cell-muted">${escapeHtml(r.provincia || "—")}</td>
-            <td class="cell-muted">${escapeHtml(r.regione || "—")}</td>
-            <td class="cell-muted">${escapeHtml(r.stato || "—")}</td>
+            <td class="cell-cat">${catPill}</td>
+            <td class="cell-desc">${escapeHtml(r.descrizione || "—")}</td>
+            <td class="cell-muted cell-prov">${escapeHtml(r.provincia || "—")}</td>
+            <td class="cell-muted cell-reg">${escapeHtml(r.regione || "—")}</td>
+            <td class="cell-muted cell-stato">${escapeHtml(r.stato || "—")}</td>
+            <td class="cell-geo-mobile">${escapeHtml(geoLine)}</td>
             <td class="col-action">${mapBtn}</td>
           </tr>
         `;
@@ -950,7 +961,22 @@
       els.sidebar.classList.toggle("open");
       els.sidebarBackdrop.classList.toggle("open");
     });
+    els.btnCloseSidebar?.addEventListener("click", closeMobileSidebar);
     els.sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+    els.btnMapRecenter?.addEventListener("click", () => fitMapToPlaces(state.filteredPlaces, true));
+
+    // Ridimensionamento automatico su rotazione schermo / barra indirizzi mobile
+    let resizeTimer = null;
+    const handleViewportResize = () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (map && state.currentView === "map") {
+          map.invalidateSize();
+        }
+      }, 150);
+    };
+    window.addEventListener("resize", handleViewportResize);
+    window.addEventListener("orientationchange", handleViewportResize);
 
     // Ricerca sincronizzata
     const onSearch = (val) => {
