@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mappa dei Souvenir</title>
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Leaflet & MarkerCluster -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+  />
+
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+  <!-- Header principale -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button
+        id="btnToggleSidebar"
+        class="icon-btn mobile-only"
+        type="button"
+        aria-label="Apri filtri e luoghi"
+        title="Filtri e luoghi"
+      >
+        ☰
+      </button>
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">🧲</span>
+        <div class="brand-text">
+          <h1 id="appTitle">Mappa dei Souvenir</h1>
+          <div class="brand-stats" id="headerStats">
+            Caricamento collezione…
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="segmented" role="tablist" aria-label="Vista principale">
+        <button
+          id="tabMap"
+          class="segmented-btn active"
+          type="button"
+          role="tab"
+          aria-selected="true"
+        >
+          <span>🗺️</span> Mappa
+        </button>
+        <button
+          id="tabList"
+          class="segmented-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+        >
+          <span>📋</span> Lista
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button
+        id="btnOpenStats"
+        class="action-btn"
+        type="button"
+        title="Statistiche e regioni italiane"
+      >
+        <span>📊</span>
+        <span class="btn-label">Statistiche</span>
+      </button>
+      <button
+        id="btnReloadData"
+        class="icon-btn"
+        type="button"
+        aria-label="Aggiorna dati"
+        title="Aggiorna dati da Google Fogli"
+      >
+        🔄
+      </button>
+      <button
+        id="btnToggleTheme"
+        class="icon-btn"
+        type="button"
+        aria-label="Cambia tema chiaro/scuro"
+        title="Cambia tema"
+      >
+        ☀️
+      </button>
+    </div>
+  </header>
+
+  <!-- Area principale -->
+  <main class="workspace">
+    <!-- Vista Mappa -->
+    <section id="mapView" class="view view-map active" aria-label="Vista mappa">
+      <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-section filters-box">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Cerca luogo, descrizione, provincia…"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="chips" role="group" aria-label="Filtra per categoria">
+            <button class="chip active" data-category="all" type="button">Tutti</button>
+            <button class="chip" data-category="calamita" type="button">🧲 Calamite</button>
+            <button class="chip" data-category="palla" type="button">🎄 Palle</button>
+            <button class="chip" data-category="entrambi" type="button">✨ Entrambi</button>
+          </div>
+
+          <div class="select-grid">
+            <select id="filterCountry" aria-label="Filtra per Stato">
+              <option value="">Tutti gli Stati</option>
+            </select>
+            <select id="filterRegion" aria-label="Filtra per Regione">
+              <option value="">Tutte le Regioni</option>
+            </select>
+          </div>
+
+          <div class="select-row">
+            <select id="filterTheme" aria-label="Filtra per tipo di luogo">
+              <option value="">Tutte le icone / temi</option>
+            </select>
+            <button id="btnResetFilters" class="link-btn" type="button" title="Azzera filtri">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-meta">
+          <span id="sidebarResultCount">0 luoghi</span>
+          <button id="btnFitBounds" class="mini-btn" type="button" title="Centra la mappa sui risultati">
+            Centra mappa
+          </button>
+        </div>
+
+        <ul id="placesList" class="places-list" aria-label="Elenco luoghi filtrati"></ul>
+
+        <!-- Pannello oggetti senza luogo -->
+        <div class="nongeo-box" id="nonGeoBox">
+          <button id="btnToggleNonGeo" class="nongeo-header" type="button" aria-expanded="false">
+            <span>🎁 Senza luogo (<span id="nonGeoCount">0</span>)</span>
+            <span id="nonGeoChevron">▸</span>
+          </button>
+          <ul id="nonGeoList" class="nongeo-list hidden"></ul>
+        </div>
+      </aside>
+
+      <div class="map-container">
+        <div id="map" role="application" aria-label="Mappa interattiva dei souvenir"></div>
+
+        <!-- Badge sorgente dati -->
+        <div id="sourceBadge" class="map-floating source-badge">
+          <span class="dot"></span>
+          <span id="sourceBadgeText">File locale</span>
+        </div>
+
+        <!-- Legenda rapida -->
+        <div class="map-floating map-legend" aria-label="Legenda pin">
+          <div class="legend-item">
+            <span class="legend-ring ring-calamita"></span>
+            <span>Calamita</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-ring ring-palla"></span>
+            <span>Palla</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-ring ring-entrambi"></span>
+            <span>Entrambi</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vista Lista / Catalogo completo -->
+    <section id="listView" class="view view-list" aria-label="Lista completa souvenir">
+      <div class="list-toolbar">
+        <div class="list-toolbar-left">
+          <div class="search-wrap list-search">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              id="listSearchInput"
+              type="search"
+              placeholder="Cerca in tutti i 325 souvenir…"
+              autocomplete="off"
+            />
+          </div>
+          <div class="list-summary" id="listSummary">0 righe</div>
+        </div>
+
+        <div class="list-toolbar-right">
+          <a
+            id="btnOpenSheetExternal"
+            class="action-btn hidden"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>↗️</span> Apri Google Fogli
+          </a>
+          <button id="btnExportCsv" class="action-btn" type="button">
+            <span>⬇️</span> Esporta CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="list-filters-strip">
+        <div class="chips" role="group" aria-label="Filtra lista per categoria">
+          <button class="chip active" data-category="all" type="button">Tutti</button>
+          <button class="chip" data-category="calamita" type="button">🧲 Calamite</button>
+          <button class="chip" data-category="palla" type="button">🎄 Palle</button>
+          <button class="chip" data-category="entrambi" type="button">✨ Entrambi</button>
+        </div>
+        <select id="listFilterCountry" aria-label="Stato (lista)">
+          <option value="">Tutti gli Stati</option>
+        </select>
+        <select id="listFilterRegion" aria-label="Regione (lista)">
+          <option value="">Tutte le Regioni</option>
+        </select>
+        <select id="listFilterTheme" aria-label="Tema (lista)">
+          <option value="">Tutti i temi</option>
+        </select>
+        <button id="btnListReset" class="link-btn" type="button">Reset</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="catalog-table">
+          <thead>
+            <tr>
+              <th class="col-icon">Icona</th>
+              <th class="sortable" data-sort="luogo">Luogo <span class="sort-ind"></span></th>
+              <th class="sortable" data-sort="categoria">Categoria <span class="sort-ind"></span></th>
+              <th class="sortable" data-sort="descrizione">Descrizione <span class="sort-ind"></span></th>
+              <th class="sortable" data-sort="provincia">Provincia <span class="sort-ind"></span></th>
+              <th class="sortable" data-sort="regione">Regione <span class="sort-ind"></span></th>
+              <th class="sortable" data-sort="stato">Stato <span class="sort-ind"></span></th>
+              <th class="col-action">Mappa</th>
+            </tr>
+          </thead>
+          <tbody id="catalogTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modale Statistiche -->
+  <div id="statsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+    <div class="modal-backdrop" data-close="statsModal"></div>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 id="statsTitle">📊 Statistiche della collezione</h2>
+        <button class="icon-btn" type="button" data-close="statsModal" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="modal-body" id="statsBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast notifiche -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Dipendenze JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+  <!-- App -->
+  <script src="config.js?v=3"></script>
+  <script src="icons.js?v=3"></script>
+  <script src="app.js?v=3"></script>
+</body>
+</html>
