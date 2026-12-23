@@ -2,6 +2,8 @@
 
 Web app statica e responsiva per esplorare una collezione di **calamite** e **palle di Natale** su una mappa interattiva e in un catalogo completo ordinabile. È progettata per funzionare senza server backend, aggiornarsi live dal tuo **Google Foglio** ed essere pubblicata gratis su **GitHub Pages** (comoda anche da smartphone).
 
+🗺️ **[Apri la Mappa dei Souvenir](https://vice19.github.io/souvenir-map/)**
+
 ---
 
 ## Funzionalità principali
