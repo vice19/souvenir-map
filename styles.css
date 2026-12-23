@@ -102,6 +102,9 @@ select {
  * Topbar
  * ============================================================================ */
 .topbar {
+  width: 100%;
+  max-width: 100vw;
+  overflow: hidden;
   height: var(--topbar-h);
   padding: 0 16px;
   display: flex;
@@ -266,7 +269,18 @@ select {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  overflow: hidden;
+  transition: width 0.24s ease, opacity 0.2s ease;
   z-index: 600;
+}
+
+@media (min-width: 769px) {
+  .sidebar.collapsed {
+    width: 0;
+    border-right-width: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 .sidebar-backdrop {

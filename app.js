@@ -175,9 +175,16 @@
   // Mappa Leaflet
   // ==========================================================================
   function initMap() {
+    const initialZoom = window.innerWidth <= 768 ? 5 : 6;
     map = L.map("map", {
-      center: [42.4, 12.8],
-      zoom: 6,
+      center: [42.3, 12.6],
+      zoom: initialZoom,
+      minZoom: 2,
+      maxBounds: [
+        [-80, -180],
+        [84, 180],
+      ],
+      maxBoundsViscosity: 0.85,
       zoomControl: true,
       worldCopyJump: true,
     });
@@ -387,7 +394,7 @@
     renderNonGeo();
     updateHeaderStats();
     applyFilters();
-    fitMapToPlaces(state.filteredPlaces, false);
+    centerDefaultView(false);
   }
 
   // ==========================================================================
@@ -518,12 +525,27 @@
     renderCatalogTable();
   }
 
+  function hasActiveFilters() {
+    const f = state.filters;
+    return Boolean(f.query.trim() || f.category !== "all" || f.country || f.region || f.theme);
+  }
+
+  function centerDefaultView(animate = true) {
+    if (!map) return;
+    if (hasActiveFilters() && state.filteredPlaces.length) {
+      fitMapToPlaces(state.filteredPlaces, animate);
+    } else {
+      const z = window.innerWidth <= 768 ? 5 : 6;
+      map.setView([42.3, 12.6], z, { animate });
+    }
+  }
+
   function resetFilters() {
     state.filters = { query: "", category: "all", country: "", region: "", theme: "" };
     populateFilterOptions();
     syncFilterControls();
     applyFilters();
-    fitMapToPlaces(state.filteredPlaces, true);
+    centerDefaultView(true);
   }
 
   // ==========================================================================
@@ -956,18 +978,28 @@
     els.tabMap.addEventListener("click", () => switchView("map"));
     els.tabList.addEventListener("click", () => switchView("list"));
 
-    // Drawer mobile
+    // Pannello laterale (drawer su mobile, collassabile su desktop)
     els.btnToggleSidebar.addEventListener("click", () => {
-      els.sidebar.classList.toggle("open");
-      els.sidebarBackdrop.classList.toggle("open");
+      if (window.innerWidth <= 768) {
+        els.sidebar.classList.toggle("open");
+        els.sidebarBackdrop.classList.toggle("open");
+      } else {
+        els.sidebar.classList.toggle("collapsed");
+        setTimeout(() => {
+          if (map) map.invalidateSize();
+        }, 260);
+      }
     });
     els.btnCloseSidebar?.addEventListener("click", closeMobileSidebar);
     els.sidebarBackdrop.addEventListener("click", closeMobileSidebar);
-    els.btnMapRecenter?.addEventListener("click", () => fitMapToPlaces(state.filteredPlaces, true));
+    els.btnMapRecenter?.addEventListener("click", () => centerDefaultView(true));
 
     // Ridimensionamento automatico su rotazione schermo / barra indirizzi mobile
     let resizeTimer = null;
     const handleViewportResize = () => {
+      if (window.innerWidth > 768) {
+        closeMobileSidebar();
+      }
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         if (map && state.currentView === "map") {
@@ -1029,7 +1061,7 @@
 
     els.btnResetFilters.addEventListener("click", resetFilters);
     els.btnListReset.addEventListener("click", resetFilters);
-    els.btnFitBounds.addEventListener("click", () => fitMapToPlaces(state.filteredPlaces, true));
+    els.btnFitBounds.addEventListener("click", () => centerDefaultView(true));
 
     // Click luogo in sidebar
     els.placesList.addEventListener("click", (e) => {
